@@ -1,0 +1,108 @@
+# Introduction
+
+So you decided to create own specific toolbar for your project? Let's do it, but first of all, you will have to study a core api a bit. It's unbloated and will not require a lot of your time.
+
+
+# Details
+First of all, let's try to understand idiology a bit. lwRTE has only text-data in time(depends on current mode). Most popular editors has both (formatted text and html-source) and trying to sync it time from time, but in our case - the only text in memory. When you initialize rich text editor for your textarea, new iframe created with text from that textarea. After that, textarea removed from memory and DOM. When you switch into source mode, then new textarea created with text from iframe. After that, iframe removed from memory and DOM.
+
+*There is the only editor (iframe or textarea) in time, with only copy of your text!*
+
+Just remember - for source mode we have a textarea as editor, for design mode (rich text editor) we have iframe as editor.
+
+  * source mode - textarea as editor (to get DOM instance: *this.textarea*)
+  * design mode - iframe as editor (to get DOM instance: *this.iframe*)
+
+
+# Usage 
+```
+$(document).ready(function() {
+	var arr = $('.rte1').rte({
+		css: ['default.css'],
+		controls_rte: rte_toolbar,
+		controls_html: html_toolbar
+	});
+
+	$('.rte2').rte({
+		css: ['default.css', 'styles.css'],
+		width: 450,
+		height: 200,
+		controls_rte: rte_toolbar,
+		controls_html: html_toolbar
+	}, arr);
+
+	//arr is array of RTEm you can use api as you want.
+
+});
+```
+
+As you can see, you can use array that returned as you want. Both methods to access is possinble - by index (for anonimous textareas) or by ID. 
+Ex:
+```
+arr[0].get_content()
+``` 
+or 
+```
+arr['txt1'].get_content()
+```
+
+
+# Functions
+
+##get_content()
+Use it if you want *to get content* of current editor. It's the only right function to get content. Works fine for both mode - design and source.
+
+##set_content(content)
+Use it if you want *to set content* of current editor. It's the only right function to set content. Works fine for both mode - design and source.
+
+##get_selected_text()
+Use it if you want to get selected text without html tags. *Works for design mode only.*
+
+##get_selected_html()
+Use it if you want to get selected text with html tags. *Works for design mode only.*
+
+##selection_replace_with(html)
+Use it to replace selection with 'html'. *Works for design mode only.*
+
+##editor_cmd(command, args)
+Executes built-in 'command' with 'args' for editor in design mode. 'command' is browser specific command for design mode. *Works for design mode only.*
+
+More about that commands here:<br>
+  http://msdn.microsoft.com/en-us/library/ms533049(VS.85).aspx<br>
+  http://www.mozilla.org/editor/midas-spec.html<br>
+
+##enable_design_mode()
+*Turn on Design Mode*. Design Mode - mode where you can execute special commands to make changes into DOM. Use *editor_cmd* function for that. This function does: creates new iframe, copies text from textarea, removes textarea from DOM, turn on design mode for iframe.
+
+##disable_design_mode(submit)
+*Turn off Design Mode*. Actually this function does: 
+
+  * if 'submit' is false, then creates new textarea, copies text from iframe, removes iframe from DOM. 
+  * if 'submit' is true, then creates new 'hidden' input, copies text from iframe and submit data.
+
+##create_toolbar(controls)
+This function creates toolbar from provided controls(creates, without insertion into the DOM). You can use it later with function *activate_toolbar*. Read more about controls at "Toolbars" section.
+
+##create_panel(title, width)
+If you want to create additional panel(window) for toolbar control (I.e. when user clicks on control), then it's right function. It creates invisible additional panel and inserting it into the DOM. You need to make it visible manually (you can use 'show', 'fadeIn' and other jQuery effect funсtions). You can set specific 'title' and 'width' of that panel.
+
+##get_toolbar()
+That function returns jQuery object with current active toolbar ('.rte-toolbar') for editor. Remember, we have different toolbars for source mode and design mode!
+
+##activate_toolbar(editor, tb)
+That function activates toolbar 'tb' for editor. Actually it does next: remove current toolbar from DOM for 'editor' and insert 'tb' into DOM.
+
+##toolbar_click(obj, control)
+This is callback function for any toolbar control. Toolbar consists of number of controls (buttons and etc). Read more about toolbars in documentation for it.
+This callback does next:
+  * If 'control' has own callback(*exec* parameter of control), than it executes.
+  * If 'control' hasn't callback, but have 'command' and current mode is design mode, then it executes that 'command'. 'obj' is DOM object that was clicked/changed. You can read more about control's callback at documentation for Toolbars, section *exec*.
+
+##get_selection_range()
+This function returns range object (browser specific) for current selection. *Works for design mode only.*
+
+##get_selected_element()
+This functions locate DOM object at mouse cursor. You can use that node for *set_selected_controls* function. *Works for design mode only.* 
+
+##set_selected_controls(node, controls)
+This function marks toolbar's controls (works with 'controls' that you provided) as active for specific node (node is DOM object where mouse cursor is placed right now). *Works for design mode only.*
